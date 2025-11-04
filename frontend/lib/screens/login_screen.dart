@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/admin/admin_dash.dart';
 import 'package:frontend/admin/admin_profile.dart';
 import 'package:frontend/toast.dart';
 import 'package:frontend/tpo_screens/tpo_dash.dart';
@@ -198,6 +199,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                             ),
                             const SizedBox(height: 24),
+                            // App Name
                             RichText(
                               textAlign: TextAlign.center,
                               text: TextSpan(
@@ -295,6 +297,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             ),
                             const SizedBox(height: 32),
                             
+                            // Email Field
                             Text(
                               'Email Address',
                               style: GoogleFonts.montserrat(
@@ -311,6 +314,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             ),
                             const SizedBox(height: 24),
                             
+                            // Password Field
                             Text(
                               'Password',
                               style: GoogleFonts.montserrat(
@@ -328,6 +332,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                             ),
                             const SizedBox(height: 32),
                             
+                            // Login Button
                             Container(
                               width: double.infinity,
                               height: 56,
@@ -389,6 +394,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       ),
                       const SizedBox(height: 24),
                       
+                      // Footer Text
                       Text(
                         'Secure Login • Campus Placement System',
                         style: GoogleFonts.montserrat(

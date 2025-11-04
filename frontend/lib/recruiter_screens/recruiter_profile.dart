@@ -118,6 +118,7 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Top Row: Profile Image + Name/Title/Mentor
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -135,6 +136,7 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Name
                   Text(
                     '${profileData['firstName'] ?? 'Unknown'} ${profileData['lastName'] ?? 'User'}',
                     style: GoogleFonts.montserrat(
@@ -144,6 +146,7 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
+                  // Company Name from company object
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -160,6 +163,7 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
+                  // Industry/Role Badge
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -182,6 +186,8 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
         ),
 
         const SizedBox(height: 20),
+
+        // Contact Info
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -224,10 +230,12 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
         ),
 
         const SizedBox(height: 20),
+
+        // Edit Button
         Center(
           child: ElevatedButton.icon(
             onPressed: () {
-              // Design me kyu hai ye
+              // Navigate to edit profile
             },
             icon: const Icon(Icons.edit, size: 16),
             label: Text(

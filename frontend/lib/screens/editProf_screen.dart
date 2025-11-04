@@ -13,6 +13,7 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
+  // UI Theme Colors
   final Color primaryColor = const Color(0xFF5D9493);
   final Color secondaryColor = const Color(0xFF8CA1A4);
   final Color darkColor = const Color(0xFF21464E);
@@ -28,10 +29,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     "email": "",
     "cgpa": 0.0,
     "skills": [],
-    "achievements": [],
+    "achievements": [], // Will now be a List of Maps
   };
 
   final skillsController = TextEditingController();
+  // NEW: Controllers for the new achievement structure
   final achievementTitleController = TextEditingController();
   final achievementDescController = TextEditingController();
 
@@ -52,6 +54,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> fetchProfile() async {
+    // ... (This function remains unchanged from the last correct version)
     final token = await getToken();
     final role = await getRole();
     if (token.isEmpty) return;
@@ -121,6 +124,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Widget _buildHeader() {
+    // ... _buildHeader is unchanged
      return Padding(
       padding: const EdgeInsets.all(20),
       child: Row(
@@ -143,12 +147,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  // ############### MAJOR CHANGES HERE ###############
   Widget _buildProfileForm() {
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         children: [
+          // Info and Skills cards are unchanged...
           _buildSectionCard(
             child: Column(
               children: [
@@ -192,17 +198,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ),
           ),
 
+          // NEW: Updated Achievements Card
           _buildSectionCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text("Achievements", style: GoogleFonts.montserrat(fontSize: 18, fontWeight: FontWeight.bold, color: darkColor)),
                 const SizedBox(height: 12),
+                // New list display
                 ... (profileData["achievements"] as List<dynamic>)
                     .map((ach) => _buildAchievementTile(ach, 
                         onDeleted: () => setState(() => profileData["achievements"].remove(ach))
                     )),
                 const SizedBox(height: 12),
+                // New input fields
                 TextField(
                   controller: achievementTitleController,
                   style: GoogleFonts.montserrat(color: darkColor),
@@ -254,7 +263,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  // NEW: Helper widget for the custom achievement tile
   Widget _buildAchievementTile(Map<String, dynamic> achievement, {required VoidCallback onDeleted}) {
+    // Choose an icon based on title keywords, or a default one
     IconData iconData = Icons.emoji_events_outlined;
     String title = achievement['title']?.toLowerCase() ?? '';
     if (title.contains('dean') || title.contains('academic')) iconData = Icons.school_outlined;
@@ -300,7 +311,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildSectionCard({required Widget child}) {
+  // --- Helper widgets ---
+  Widget _buildSectionCard({required Widget child}) { /* ... unchanged ... */ 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
@@ -312,7 +324,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: child,
     );
   }
-  Widget _buildInfoRow(IconData icon, String text) {
+  Widget _buildInfoRow(IconData icon, String text) { /* ... unchanged ... */
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -325,6 +337,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
+  // Renamed for clarity
   Widget _buildSingleInputField({required TextEditingController controller, required String labelText, required VoidCallback onAdd}) {
     return Row(children: [
         Expanded(child: TextField(controller: controller, style: GoogleFonts.montserrat(color: darkColor), decoration: _inputDecoration(labelText))),
@@ -334,6 +347,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
   
+  // New helper for consistent TextField styling
   InputDecoration _inputDecoration(String labelText) {
     return InputDecoration(
       labelText: labelText,

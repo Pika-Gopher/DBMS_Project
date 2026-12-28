@@ -4,6 +4,7 @@ import 'package:frontend/custom_header.dart';
 import 'package:frontend/custom_pallete.dart';
 import 'package:frontend/notifications.dart';
 import 'package:frontend/recruiter_screens/recruiter_profile.dart';
+import 'package:frontend/recruiter_screens/status_correction_dialog.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,17 +123,39 @@ class _RecruiterApplicationsScreenState
   Future<void> _updateApplicantStatus(String newStatus) async {
     if (_selectedJobDriveId == null || _selectedApplicantIds.isEmpty) return;
 
+    final selected = _applicants.where((candidate) =>
+        _selectedApplicantIds.contains(candidate['student']['_id'])).toList();
+    final corrections = selected.where((candidate) {
+      final status = (candidate['status'] ?? '').toString().toLowerCase();
+      return (status == 'selected' || status == 'rejected') && status != newStatus.toLowerCase();
+    }).toList();
+    String confirmation = '';
+    String reason = '';
+    if (corrections.isNotEmpty) {
+      final confirmed = await showDialog<Map<String, String>>(
+        context: context,
+        builder: (_) => StatusCorrectionDialog(applicants: corrections.map((candidate) =>
+          '${candidate['student']['firstName'] ?? ''} ${candidate['student']['lastName'] ?? ''}: ${candidate['status']} → $newStatus').toList()),
+      );
+      if (!mounted || confirmed == null) return;
+      confirmation = confirmed['confirmation']!;
+      reason = confirmed['reason']!;
+    }
+
     final token = await _getToken();
     final url = Uri.parse(
       'https://campusnest-backend-lkue.onrender.com/api/v1/rec/job-drives/$_selectedJobDriveId/students/status',
     );
 
-    final List<Map<String, String>> payload = _selectedApplicantIds.map((id) {
-      return {'id': id, 'status': newStatus};
+    final List<Map<String, String>> updates = selected.map((candidate) {
+      return {
+        'studentId': candidate['student']['_id'].toString(),
+        'status': newStatus,
+        'expectedStatus': (candidate['status'] ?? '').toString().toLowerCase(),
+      };
     }).toList();
 
-    final body = jsonEncode(payload);
-    print(body);
+    final body = jsonEncode({'updates': updates, 'confirmation': confirmation, 'reason': reason});
 
     try {
       final response = await http.put(
@@ -144,10 +167,14 @@ class _RecruiterApplicationsScreenState
         body: body,
       );
       if (response.statusCode == 200 && mounted) {
-        AppToast.success(
-          context,
-          '${_selectedApplicantIds.length} applicant(s) updated to "$newStatus"',
-        );
+        final result = jsonDecode(response.body);
+        final succeeded = result['successCount'] ?? 0;
+        final failed = result['failedCount'] ?? 0;
+        if (failed == 0) {
+          AppToast.success(context, '$succeeded applicant(s) updated to "$newStatus"');
+        } else {
+          AppToast.error(context, '$succeeded updated, $failed failed. Refresh and retry the failed updates.');
+        }
         _fetchApplicantsForDrive(_selectedJobDriveId!);
       } else {
         AppToast.error(context, 'Failed to update status: ${response.body}');

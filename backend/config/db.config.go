@@ -1,22 +1,21 @@
-﻿package config
+package config
 
 import (
 	"context"
 	"fmt"
-	"log"
-	"os"
-	"time"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
+	"os"
+	"time"
 )
 
 func ConnectDB() (*mongo.Client, error) {
 	uri := os.Getenv("MONGO_URI")
 	if uri == "" {
-		log.Fatal("MONGO_URI environment variable is not set")
+		return nil, fmt.Errorf("MONGO_URI environment variable is not set")
 	}
 
-	fmt.Printf("Connecting to MongoDB ...\n",)
+	fmt.Printf("Connecting to MongoDB ...\n")
 
 	serverAPI := options.ServerAPI(options.ServerAPIVersion1)
 	clientOptions := options.Client().
@@ -37,6 +36,7 @@ func ConnectDB() (*mongo.Client, error) {
 	}
 
 	if err := client.Ping(ctx, nil); err != nil {
+		_ = client.Disconnect(context.Background())
 		return nil, fmt.Errorf("failed to connect to MongoDB: %w", err)
 	}
 	fmt.Println("CONNECTED TO MONGODB!")

@@ -14,11 +14,13 @@ class RecruiterFormFields {
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   void dispose() {
     firstNameController.dispose();
     lastNameController.dispose();
     emailController.dispose();
+    passwordController.dispose();
   }
 }
 
@@ -114,6 +116,7 @@ class _OnboardCompanyPageState extends State<OnboardCompanyPage> {
       'firstName': form.firstNameController.text.trim(),
       'lastName': form.lastNameController.text.trim(),
       'email': form.emailController.text.trim(),
+      'password': form.passwordController.text,
     }).toList();
 
     Uri url;
@@ -122,22 +125,32 @@ class _OnboardCompanyPageState extends State<OnboardCompanyPage> {
     if (_currentMode == OnboardMode.newCompany) {
       url = Uri.parse("https://campusnest-backend-lkue.onrender.com/api/v1/admin/company");
       body = {
-        'companyName': _companyNameController.text.trim(),
+        'name': _companyNameController.text.trim(),
         'industry': _industryController.text.trim(),
         'website': _websiteController.text.trim(),
         'recruiters': recruiters,
       };
     } else {
       url = Uri.parse("https://campusnest-backend-lkue.onrender.com/api/v1/admin/company/${_selectedCompany!['_id']}/recruiter");
-      body = {'recruiters': recruiters};
+      body = recruiters;
     }
 
     try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
-        body: jsonEncode(body),
-      );
+      final requests = _currentMode == OnboardMode.newCompany ? [body] : recruiters;
+      var completed = 0;
+      late http.Response response;
+      for (final payload in requests) {
+        response = await http.post(
+          url,
+          headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+          body: jsonEncode(payload),
+        );
+        if (response.statusCode != 200 && response.statusCode != 201) {
+          if (mounted) AppToast.error(context, "Added $completed recruiter(s). Request failed: ${response.body}");
+          return;
+        }
+        completed++;
+      }
       if (mounted) {
         if (response.statusCode == 201 || response.statusCode == 200) {
           AppToast.success(context, "Operation successful!");
@@ -268,16 +281,21 @@ class _OnboardCompanyPageState extends State<OnboardCompanyPage> {
     );
   }
   
-  Widget _buildTextField(TextEditingController controller, String label, IconData? icon, {int maxLines = 1, TextInputType keyboardType = TextInputType.text}) {
+  Widget _buildTextField(TextEditingController controller, String label, IconData? icon, {int maxLines = 1, TextInputType keyboardType = TextInputType.text, bool isPassword = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
         keyboardType: keyboardType,
+        obscureText: isPassword,
         style: GoogleFonts.montserrat(color: darkColor, fontSize: 15),
         decoration: _inputDecoration(label, icon),
-        validator: (value) => value == null || value.isEmpty ? '$label is required' : null,
+        validator: (value) {
+          if (value == null || value.isEmpty) return '$label is required';
+          if (isPassword && (utf8.encode(value).length < 6 || utf8.encode(value).length > 72)) return 'Password must be 6 to 72 bytes';
+          return null;
+        },
       ),
     );
   }
@@ -376,6 +394,7 @@ class _OnboardCompanyPageState extends State<OnboardCompanyPage> {
                 _buildTextField(form.firstNameController, "First Name", null),
                 _buildTextField(form.lastNameController, "Last Name", null),
                 _buildTextField(form.emailController, "Email Address", null, keyboardType: TextInputType.emailAddress),
+                _buildTextField(form.passwordController, "Password", Icons.lock_outline, isPassword: true),
               ],
             ),
           );

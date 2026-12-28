@@ -2,3 +2,4 @@
 *.exe
 *.pdf
 /backend/tools/
+*.*-tmp

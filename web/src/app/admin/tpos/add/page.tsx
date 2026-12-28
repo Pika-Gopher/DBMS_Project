@@ -2,7 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Send, Plus, Trash } from "lucide-react";
+import { Loader2, Send, Plus, Trash, UserPlus } from "lucide-react";
 import { addTpoAction } from "./action";
 
 interface Qualification {
@@ -100,10 +100,10 @@ export default function AddTpoPage() {
             <h3 className="text-lg font-semibold text-[#21464E] mb-4">Qualifications</h3>
             {qualifications.map((q, index) => (
               <div key={index} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center mb-4 p-4 rounded-lg bg-gray-50 border">
-                <FormInput name="title" label={`Title ${index + 1}`} value={q.title} onChange={(e) => handleQualificationChange(index, e)} />
+                <FormInput name="title" label={`Title ${index + 1}`} value={q.title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleQualificationChange(index, e)} />
                 <div className="flex items-center">
                   <div className="flex-1">
-                    <FormInput name="description" label={`Description ${index + 1}`} value={q.description} onChange={(e) => handleQualificationChange(index, e)} />
+                    <FormInput name="description" label={`Description ${index + 1}`} value={q.description} onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleQualificationChange(index, e)} />
                   </div>
                   {qualifications.length > 1 && (
                     <button type="button" onClick={() => removeQualification(index)} className="ml-2 p-2 text-red-500 hover:bg-red-100 rounded-full">

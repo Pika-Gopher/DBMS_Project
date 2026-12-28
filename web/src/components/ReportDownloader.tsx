@@ -250,7 +250,7 @@ export default function ReportDownloader() {
     doc.text("Role Statistics", 130, startY);
     autoTable(doc, {
       startY: startY + 5,
-      startX: 125,
+      margin: { left: 125 },
       theme: "plain",
       styles: { cellPadding: 2, fontSize: 10 },
       body: [

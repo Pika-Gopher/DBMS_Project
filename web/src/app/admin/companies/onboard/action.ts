@@ -32,30 +32,29 @@ export async function onboardCompanyAction(formData: FormData) {
       }
       url = `https://campusnest-backend-lkue.onrender.com/api/v1/admin/company/${companyId}/recruiter`;
       
-      // The backend for this route expects a single recruiter object,
-      // but the Go struct shows `[]struct`. We'll send the list.
-      // If it only accepts one, you may need to loop or send only the first.
-      // Based on your struct, a list is correct.
-      payload = {
-        recruiters: recruiters, // This list now includes the password
-      };
+      payload = recruiters;
     }
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      return { success: false, error: errorData.message || "Failed to submit" };
+    const payloads = mode === "new" ? [payload] : payload;
+    let completed = 0;
+    let data: { message?: string } = {};
+    for (const item of payloads) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(item),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        const detail = errorData.error || errorData.message || "Failed to submit";
+        return { success: false, error: mode === "new" ? detail : `Added ${completed} recruiter(s). ${detail}` };
+      }
+      data = await response.json();
+      completed++;
     }
-
-    const data = await response.json();
 
     // Revalidate the companies page to show the new data
     revalidatePath("/admin/companies");
